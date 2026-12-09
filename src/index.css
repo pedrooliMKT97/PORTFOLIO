@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Instrument Serif', Georgia, serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --bg-canvas: #052c24;
+    --bg-surface: #151515;
+    --ink-cream: #fffbe2;
+    --accent-yellow: #ffc800;
+  }
+
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: #052c24;
+    color: #fffbe2;
+    overflow-x: hidden;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* 3D Card Flip Mechanics */
+.perspective-1600 {
+  perspective: 1600px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+/* Folder Clean Hover (no scale jump, no neon glow) */
+.folder-card {
+  position: relative;
+  transition: filter 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.folder-card:hover {
+  filter: brightness(1.12);
+}
+
+/* Contact Bar Clean Hover (no neon glow, no hop) */
+.contact-bar-card {
+  transition: filter 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.contact-bar-card:hover {
+  filter: brightness(1.12);
+}
+
+/* Subtle Custom Scrollbar for Galleries & Long Site Previews */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: rgba(255, 251, 226, 0.05);
+  border-radius: 999px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 251, 226, 0.22);
+  border-radius: 999px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 200, 0, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .folder-card,
+  .contact-bar-card,
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

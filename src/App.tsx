@@ -1,0 +1,135 @@
+import { useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import {
+  FOLDERS,
+  type ActiveModal,
+  type Language,
+} from './data/portfolioData';
+import { getFolderConfig } from './utils/portfolioHelpers';
+import { ProfileCard } from './components/ProfileCard';
+import { FolderCard } from './components/FolderCard';
+import { FolderGalleryModal } from './components/FolderGalleryModal';
+import { AboutView } from './components/AboutView';
+import { ContactView } from './components/ContactView';
+
+export default function App() {
+  const [lang, setLang] = useState<Language>('pt');
+  const [isCardFlipped, setIsCardFlipped] = useState(false);
+  const [activeModal, setActiveModal] = useState<ActiveModal>(null);
+
+  const activeFolder =
+    activeModal && activeModal !== 'quem-sou-eu' && activeModal !== 'contato'
+      ? getFolderConfig(activeModal)
+      : undefined;
+
+  return (
+    <div className="min-h-screen w-full bg-[#052c24] text-[#fffbe2] flex items-center justify-center px-5 py-6 sm:px-6 lg:px-8 lg:py-6">
+      <main
+        aria-label="Portfólio de Pedro Oliveira"
+        className="w-full max-w-[1380px] mx-auto"
+      >
+        {/* Asymmetric Bento Grid aligned edge-to-edge top and bottom */}
+        <div className="grid grid-cols-1 lg:grid-cols-[38.3fr_53.2fr_8.6fr] gap-4 lg:gap-4 items-stretch">
+          {/* Left Column: Flippable Cream Profile Card with Left-Edge US/BR Flags */}
+          <motion.div
+            initial={{ opacity: 0, x: -14 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+            className="w-full max-w-[440px] mx-auto lg:max-w-none flex items-stretch"
+          >
+            <ProfileCard
+              lang={lang}
+              onChangeLang={setLang}
+              isFlipped={isCardFlipped}
+              onToggleFlip={() => setIsCardFlipped((prev) => !prev)}
+              onOpenAbout={() => setActiveModal('quem-sou-eu')}
+            />
+          </motion.div>
+
+          {/* Center Column: 2x3 Grid of 6 Charcoal & Gold Folders */}
+          <div
+            id="portfolio-folders"
+            className="w-full max-w-[440px] mx-auto lg:max-w-none flex flex-col justify-between scroll-mt-5"
+          >
+            <div className="grid grid-cols-2 gap-3.5 sm:gap-4 lg:gap-4 h-full content-between">
+              {FOLDERS.map((folder, index) => (
+                <FolderCard
+                  key={folder.id}
+                  folder={folder}
+                  lang={lang}
+                  index={index}
+                  onOpen={(id) => setActiveModal(id)}
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* Right Column: Full-Height Dark Charcoal CONTATO / CONTACT Bar */}
+          <div className="flex items-stretch max-w-[440px] w-full mx-auto lg:max-w-none">
+            <motion.button
+              type="button"
+              onClick={() => setActiveModal('contato')}
+              aria-label={lang === 'pt' ? 'Abrir contato' : 'Open contact'}
+              data-testid="contact-bar-btn"
+              initial={{ opacity: 0, x: 14 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.4, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+              className="contact-bar-card relative w-full aspect-[6/1] lg:aspect-auto lg:h-full rounded-[14px] overflow-hidden cursor-pointer flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffc800]"
+            >
+              {lang === 'pt' ? (
+                <img
+                  src="/assets/aistudio/Group_55_ef68b895.png"
+                  alt="Contato"
+                  className="hidden lg:block w-full h-full object-fill rounded-[14px] pointer-events-none"
+                  draggable={false}
+                />
+              ) : (
+                <div className="hidden lg:flex w-full h-full rounded-[14px] bg-[#151515] border border-[#fffbe2]/22 items-center justify-center">
+                  <span className="font-display text-[3.4rem] xl:text-[4rem] tracking-tight text-[#fffbe2] -rotate-90 whitespace-nowrap leading-none">
+                    CONTACT
+                  </span>
+                </div>
+              )}
+
+              {/* Mobile/Tablet: Horizontal charcoal bar with thin cream border & Instrument Serif text */}
+              <div className="lg:hidden w-full h-full rounded-[14px] bg-[#151515] border border-[#fffbe2]/45 flex items-center justify-center">
+                <span className="font-display text-[clamp(2.35rem,11vw,3.3rem)] tracking-[-0.02em] text-[#fffbe2] leading-none">
+                  {lang === 'pt' ? 'CONTATO' : 'CONTACT'}
+                </span>
+              </div>
+            </motion.button>
+          </div>
+        </div>
+      </main>
+
+      {/* Active Folder Gallery / About / Contact Overlays */}
+      <AnimatePresence>
+        {activeFolder && (
+          <FolderGalleryModal
+            key={activeFolder.id}
+            folder={activeFolder}
+            lang={lang}
+            onBack={() => setActiveModal(null)}
+          />
+        )}
+
+        {activeModal === 'quem-sou-eu' && (
+          <AboutView
+            key="quem-sou-eu"
+            lang={lang}
+            onBack={() => setActiveModal(null)}
+            onOpenContact={() => setActiveModal('contato')}
+          />
+        )}
+
+        {activeModal === 'contato' && (
+          <ContactView
+            key="contato"
+            lang={lang}
+            onBack={() => setActiveModal(null)}
+          />
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
