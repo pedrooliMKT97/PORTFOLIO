@@ -45,7 +45,8 @@ const pre = {
   SKILLS: T.skills.map(s => `<li>${esc(s)}</li>`).join(''),
   TOOLS: D.tools.map(s => `<li><img src="${s.icon}" alt="" width="22" height="22" loading="lazy">${esc(s.name)}</li>`).join(''),
   SVC: T.svc.map(([n, d]) => `<li><span class="svc__name">${esc(n)}</span> <span class="svc__desc">${esc(d)}</span></li>`).join(''),
-  POSTS: D.posts.map(p => `<figure class="pre"><img src="${p.src}" alt="${esc(p.title)} — post para redes sociais" width="${p.w}" height="${p.h}" loading="lazy"><figcaption>${esc(p.title)}</figcaption></figure>`).join(''),
+  DESIGN: D.design.map(p => `<figure class="pre"><img src="${p.src}" alt="${esc(p.title)} — trabalho de design gráfico" width="${p.w}" height="${p.h}" loading="lazy"><figcaption>${esc(p.title)}</figcaption></figure>`).join(''),
+  POSTS: D.social.map(p => `<figure class="pre"><img src="${p.src}" alt="${esc(p.title)} — post para redes sociais" width="${p.w}" height="${p.h}" loading="lazy"><figcaption>${esc(p.title)}</figcaption></figure>`).join(''),
   VIDEOS: D.videos.map(v => `<figure class="pre"><a href="${yt(v.yt)}"><img src="${v.src}" alt="${esc(v.title)} — vídeo" width="${v.w}" height="${v.h}" loading="lazy"></a><figcaption>${esc(v.title)}</figcaption></figure>`).join(''),
   SITES: D.sites.map(s => `<figure class="pre"><img src="${s.src}" alt="Prévia do site ${esc(s.title)}" width="${s.w}" height="${s.h}" loading="lazy"><figcaption>${s.url ? `<a href="${s.url}">${esc(s.title)}</a>` : esc(s.title)} — ${esc(s.kind)}</figcaption></figure>`).join(''),
   IDS: D.ids.map(i => `<figure class="pre"><img src="${i.src}" alt="Identidade visual ${esc(i.title)}" width="${i.w}" height="${i.h}" loading="lazy"><figcaption>${i.url ? `<a href="${i.url}">${esc(i.title)}: apresentação da marca</a>` : esc(i.title)}</figcaption></figure>`).join('')
@@ -54,7 +55,8 @@ const pre = {
 /* ---------- dados estruturados (schema.org) */
 const listOf = (items, map) => ({ '@type': 'ItemList', numberOfItems: items.length, itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, item: map(it) })) });
 const workItems = {
-  posts: () => listOf(D.posts, p => ({ '@type': 'ImageObject', name: p.title, contentUrl: abs(p.src), creator: { '@id': PERSON } })),
+  posts: () => listOf(D.social, p => ({ '@type': 'ImageObject', name: p.title, contentUrl: abs(p.src), creator: { '@id': PERSON } })),
+  design: () => listOf(D.design, p => ({ '@type': 'ImageObject', name: p.title, contentUrl: abs(p.src), creator: { '@id': PERSON } })),
   videos: () => listOf(D.videos, v => ({ '@type': 'CreativeWork', name: v.title, url: yt(v.yt), thumbnailUrl: abs(v.src), creator: { '@id': PERSON } })),
   sites: () => listOf(D.sites, s => ({ '@type': 'CreativeWork', name: s.title, description: s.kind, image: abs(s.src), ...(s.url ? { url: s.url } : {}), creator: { '@id': PERSON } })),
   identidades: () => listOf(D.ids, i => ({ '@type': 'ImageObject', name: 'Identidade visual ' + i.title, contentUrl: abs(i.src), ...(i.url ? { url: abs(i.url) } : {}), creator: { '@id': PERSON } }))
@@ -80,7 +82,7 @@ function jsonld(route) {
       logo: abs('assets/icon-512.png'), image: OG, telephone: '+55 19 99706-6833',
       address: { '@type': 'PostalAddress', addressRegion: 'SP', addressCountry: 'BR' },
       areaServed: { '@type': 'Country', name: 'Brasil' },
-      founder: { '@id': PERSON }, sameAs: [IG], knowsAbout: KNOWS,
+      founder: { '@id': PERSON }, sameAs: D.socialLinks.filter(item => item.key !== 'whatsapp').map(item => item.href), knowsAbout: KNOWS,
       contactPoint: { '@type': 'ContactPoint', contactType: 'sales', telephone: '+55 19 99706-6833', url: WA, availableLanguage: ['Portuguese', 'English'] },
       hasOfferCatalog: {
         '@type': 'OfferCatalog', name: 'Serviços do peagá criativo',
@@ -90,8 +92,8 @@ function jsonld(route) {
     {
       '@type': 'Person', '@id': PERSON, name: 'Pedro', jobTitle: 'Designer gráfico e estrategista criativo',
       description: 'Designer gráfico e estrategista criativo há mais de 6 anos, à frente do peagá criativo e do Cravo creative studio.',
-      url: urlOf('sobre'), image: abs('assets/pedro.jpg'), worksFor: { '@id': ORG },
-      affiliation: { '@type': 'Organization', name: 'Cravo creative studio', url: SITE + 'cravo/' }, sameAs: [IG], knowsAbout: KNOWS
+      url: urlOf('sobre'), image: abs('assets/pedro-sofa.jpg'), worksFor: { '@id': ORG },
+      affiliation: { '@type': 'Organization', name: 'Cravo creative studio', url: SITE + 'cravo/' }, sameAs: D.socialLinks.filter(item => item.key !== 'whatsapp').map(item => item.href), knowsAbout: KNOWS
     },
     {
       '@type': 'ItemList', '@id': SITE + '#menu', name: 'Menu do site',
@@ -103,8 +105,8 @@ function jsonld(route) {
     graph.push({
       '@type': 'BreadcrumbList', '@id': url + '#trilha', itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Início', item: SITE },
-        ...(['posts', 'videos', 'sites', 'identidades'].includes(route) ? [{ '@type': 'ListItem', position: 2, name: 'Trabalhos', item: urlOf('trabalhos') }] : []),
-        { '@type': 'ListItem', position: ['posts', 'videos', 'sites', 'identidades'].includes(route) ? 3 : 2, name: r.name, item: url }
+        ...(['design', 'posts', 'videos', 'sites', 'identidades'].includes(route) ? [{ '@type': 'ListItem', position: 2, name: 'Trabalhos', item: urlOf('trabalhos') }] : []),
+        { '@type': 'ListItem', position: ['design', 'posts', 'videos', 'sites', 'identidades'].includes(route) ? 3 : 2, name: r.name, item: url }
       ]
     });
   }
@@ -174,8 +176,8 @@ write('404.html', page('', '/', true));
 
 /* sitemap com imagens */
 const routeImages = {
-  '': ['assets/og-peaga.jpg', 'assets/pedro.jpg'],
-  posts: D.posts.map(p => p.src), videos: D.videos.map(v => v.src), sites: D.sites.map(s => s.src), identidades: D.ids.map(i => i.src),
+  '': ['assets/og-peaga.jpg', 'assets/pedro-sofa.jpg'],
+  design: D.design.map(p => p.src), posts: D.social.map(p => p.src), videos: D.videos.map(v => v.src), sites: D.sites.map(s => s.src), identidades: D.ids.map(i => i.src),
   sobre: ['assets/pedro.jpg']
 };
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
@@ -217,6 +219,9 @@ write('llms.txt', `# peagá criativo
 
 - Site: ${SITE}
 - Instagram: ${IG} (@peagacriativo)
+- Threads: https://www.threads.net/@peagacriativo
+- Behance: https://www.behance.net/Pdrolidg
+- TikTok: https://www.tiktok.com/@peagacriativo
 - WhatsApp: ${WA} (+55 19 99706-6833)
 
 ## Serviços
@@ -254,7 +259,7 @@ Para orçamento, chame o Pedro no WhatsApp (${WA}) ou no Instagram @peagacriativ
 
 write('site.webmanifest', JSON.stringify({
   name: 'peagá criativo', short_name: 'peagá', lang: 'pt-BR', start_url: './', display: 'standalone',
-  background_color: '#09080c', theme_color: '#09080c',
+  background_color: '#111111', theme_color: '#111111',
   icons: [
     { src: 'assets/icon-192.png', sizes: '192x192', type: 'image/png' },
     { src: 'assets/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }

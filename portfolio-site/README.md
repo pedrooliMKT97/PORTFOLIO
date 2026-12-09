@@ -1,32 +1,43 @@
 # peagá criativo — portfólio
 
-Site estático (HTML, CSS e JS) do portfólio peagá criativo, publicado em https://www.pdrolidesigner.com.br/.
+Portfólio estático de Pedro Oliveira, designer gráfico e estrategista criativo, publicado em https://www.pdrolidesigner.com.br/.
 
-## Ver no computador
+## Estrutura
 
-Dentro desta pasta (`portfolio-site`):
+- **page.template.html**: esqueleto comum das páginas e conteúdo da home.
+- **data.js**: biografia, serviços, ferramentas e catálogo das galerias.
+- **app.js**: cartões, troca de idioma, páginas de pasta, visualizador de imagens e vídeos.
+- **styles.css**: identidade visual responsiva, animações e efeitos de hover.
+- **assets/**: retrato, artes, prévias de sites, miniaturas de vídeos, ícones de ferramentas e favicons.
+- **design/**, **posts/**, **videos/**, **sites/**, **identidades/**, **sobre/** e **contato/**: páginas geradas pelo build.
 
-```bash
-npx http-server . -p 5177 -c-1
-```
+Na home, o cartão do Pedro vira ao clicar e mostra a descrição. As cinco bolinhas abrem WhatsApp, Instagram, Threads, Behance e TikTok. Os cartões coloridos abrem galerias completas; cada galeria inclui prévias maiores, navegação por teclado, botão de voltar e, quando existe, link para a apresentação ou o site do projeto. O cartão “Quem sou eu?” leva à descrição, à foto, às ferramentas, às habilidades e aos serviços.
 
+O conteúdo já publicado foi organizado nestas pastas:
 
-## Mudar conteúdo
+| Pasta | Conteúdo |
+| --- | --- |
+| Design | 9 cartazes, peças autorais e estudos gráficos |
+| Social Media | 16 peças para marcas e redes sociais |
+| Edição de vídeo | 6 vídeos e Reels |
+| Identidade visual | 6 marcas, incluindo os manuais CartazON e Muving |
+| Landing Pages | 4 sites e experiências digitais |
+| Quem sou eu? | Biografia, ferramentas, serviços e contato |
 
-1. Edite `data.js` (posts, vídeos, sites, identidades, textos e títulos das páginas para o Google).
-2. Para mudar o HTML, edite `page.template.html`. **Não** edite `index.html` nem as pastas `posts/`, `videos/`... — elas são geradas.
-3. Rode `node build.cjs`. Ele recria a home, as páginas com link próprio (`/posts/`, `/videos/`, `/sites/`, `/identidades/`, `/trabalhos/`, `/sobre/`, `/contato/`), o `404.html`, `sitemap.xml`, `robots.txt`, `llms.txt` e `site.webmanifest`.
+## Alterar conteúdo
 
-## Publicar
+Edite data.js para incluir, remover ou organizar projetos. As peças de Design e Social Media são separadas pelo conjunto designFiles; os vídeos, identidades e sites mantêm seus catálogos próprios. As páginas de rota são geradas pelo build.cjs, então não edite manualmente os arquivos dentro das pastas de rota.
 
-Este site é publicado pela Vercel a partir do repositório no GitHub. Ao enviar para o branch `main`, a Vercel roda `scripts/build-portfolio.mjs`, que executa o `build.cjs` e copia o site para `dist/`.
-Depois de publicar, cadastre o site no Google Search Console e envie `sitemap.xml`.
+## Gerar o site
 
-O domínio usado no SEO está em `data.js` (`site_url`). Se mudar, rode `node build.cjs` de novo.
+Na raiz do repositório, rode:
 
-## Pastas que vêm de outros projetos
+    npm run build
 
-- `cravo/`: cópia do site da Cravo creative studio (projeto em `Documents\Codex\2026-09-24\seguindo-a-mimha-identidade-x20\outputs\cravo`), gerada com os links ajustados para `/cravo/`. O `cravo/hero-fit.js` foi adicionado aqui para a imagem do estúdio não cobrir os botões da hero.
-- `identidades/muving/`: cópia da apresentação da Muving (projeto em `C:\Users\pedro\muving-brand-showcase`), com os caminhos ajustados para `/identidades/muving/`.
+O comando gera as páginas e prepara dist/, que é a pasta publicada pela Vercel. Para gerar apenas as páginas-fonte dentro desta pasta:
 
-Ao mudar algo nesses projetos, é preciso gerar a cópia de novo e substituir a pasta.
+    node build.cjs
+
+## Publicação
+
+A Vercel usa scripts/build-portfolio.mjs, definido em vercel.json, e publica a pasta dist/. O site mantém páginas independentes para cada pasta, sitemap, metadados de compartilhamento e conteúdo textual para mecanismos de busca.
