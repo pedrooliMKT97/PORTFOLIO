@@ -1,14 +1,16 @@
 import { motion } from 'motion/react';
+import { ArrowUpRight } from 'lucide-react';
 import type { FolderConfig, Language } from '../data/portfolioData';
 
 interface FolderCardProps {
   folder: FolderConfig;
   lang: Language;
   index: number;
+  isReady?: boolean;
   onOpen: (id: FolderConfig['id']) => void;
 }
 
-export function FolderCard({ folder, lang, index, onOpen }: FolderCardProps) {
+export function FolderCard({ folder, lang, index, isReady = true, onOpen }: FolderCardProps) {
   const title = lang === 'pt' ? folder.titlePt : folder.titleEn;
 
   return (
@@ -17,19 +19,32 @@ export function FolderCard({ folder, lang, index, onOpen }: FolderCardProps) {
       onClick={() => onOpen(folder.id)}
       aria-label={title}
       data-testid={`folder-btn-${folder.id}`}
-      initial={{ opacity: 0, y: 14 }}
-      animate={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0, y: 32, scale: 0.94 }}
+      animate={isReady ? { opacity: 1, y: 0, scale: 1 } : undefined}
       transition={{
-        duration: 0.35,
-        delay: 0.04 + index * 0.035,
+        duration: 0.75,
+        delay: 0.3 + index * 0.07,
         ease: [0.16, 1, 0.3, 1],
       }}
+      whileHover={{ y: -6, transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1] } }}
+      whileTap={{ scale: 0.985, transition: { duration: 0.12 } }}
       className="folder-card group relative w-full aspect-[3407/2128] text-left cursor-pointer rounded-[18px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffc800]"
     >
+      {/* Selo "abrir" que aparece no hover */}
+      <span
+        aria-hidden="true"
+        className="folder-open-chip absolute z-20 right-[5%] top-[19%] w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#ffc800] text-[#151515] flex items-center justify-center"
+      >
+        <ArrowUpRight className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
+      </span>
+
       {lang === 'pt' ? (
         <img
           src={folder.imageSrc}
           alt={title}
+          width={1300}
+          height={812}
+          decoding="async"
           className="relative z-10 w-full h-full object-contain pointer-events-none"
           draggable={false}
         />

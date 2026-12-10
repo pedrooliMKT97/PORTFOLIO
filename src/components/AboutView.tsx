@@ -46,7 +46,7 @@ export function AboutView({ lang, onBack, onOpenContact }: AboutViewProps) {
             type="button"
             onClick={onBack}
             data-testid="about-back-btn"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#fffbe2] text-[#151515] text-sm font-semibold hover:bg-[#ffc800] transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffc800]"
+            className="back-btn inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#fffbe2] text-[#151515] text-sm font-semibold hover:bg-[#ffc800] transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffc800]"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             <span>{copy.back}</span>

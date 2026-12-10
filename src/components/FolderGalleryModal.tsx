@@ -86,7 +86,7 @@ export function FolderGalleryModal({ folder, lang, onBack }: FolderGalleryModalP
             type="button"
             onClick={onBack}
             data-testid="gallery-back-btn"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#fffbe2] text-[#151515] text-sm font-semibold hover:bg-[#ffc800] transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffc800]"
+            className="back-btn inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#fffbe2] text-[#151515] text-sm font-semibold hover:bg-[#ffc800] transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffc800]"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             <span>{copy.back}</span>
@@ -102,7 +102,7 @@ export function FolderGalleryModal({ folder, lang, onBack }: FolderGalleryModalP
       <div className="flex-1 overflow-y-auto custom-scrollbar px-4 sm:px-8 py-6 sm:py-8">
         <div className="max-w-7xl mx-auto">
           {folder.id === 'edicao-video' && (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5">
               {items.map((item, idx) => {
                 if (item.type !== 'video') return null;
                 return (
@@ -110,23 +110,35 @@ export function FolderGalleryModal({ folder, lang, onBack }: FolderGalleryModalP
                     key={item.id}
                     type="button"
                     onClick={() => openItem(idx)}
-                    initial={{ opacity: 0, y: 14 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: idx * 0.04, duration: 0.25 }}
-                    className="group relative aspect-[9/16] rounded-2xl overflow-hidden bg-[#151515] border border-[#fffbe2]/12 hover:border-[#ffc800]/60 text-left cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffc800]"
+                    initial={{ opacity: 0, y: 24, scale: 0.96 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    transition={{ delay: 0.12 + idx * 0.06, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                    whileHover={{ y: -4, transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1] } }}
+                    className={`group relative aspect-[9/16] ${idx === 0 ? 'lg:col-span-2 lg:row-span-2 lg:aspect-auto' : ''} rounded-2xl overflow-hidden bg-[#151515] border border-[#fffbe2]/12 hover:border-[#ffc800]/60 text-left cursor-pointer gallery-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffc800]`}
                   >
                     <img
                       src={item.src}
                       alt={item.title}
-                      loading="lazy"
-                      className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
+                      loading={idx < 6 ? 'eager' : 'lazy'}
+                      decoding="async"
+                      onError={(e) => {
+                        const img = e.currentTarget;
+                        const fallback = `https://i.ytimg.com/vi/${item.ytId}/hqdefault.jpg`;
+                        if (img.src !== fallback) img.src = fallback;
+                      }}
+                      className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.07]"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent opacity-80 group-hover:opacity-95 transition-opacity" />
                     <span className="absolute inset-0 flex items-center justify-center">
-                      <span className="w-12 h-12 rounded-full bg-[#fffbe2] group-hover:bg-[#ffc800] text-[#151515] flex items-center justify-center transition-colors duration-200">
+                      <span className="play-chip w-12 h-12 rounded-full bg-[#fffbe2] group-hover:bg-[#ffc800] text-[#151515] flex items-center justify-center shadow-lg">
                         <Play className="w-5 h-5 fill-current ml-0.5" aria-hidden="true" />
                       </span>
                     </span>
+                    {idx === 0 && (
+                      <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#ffc800] text-[#151515] text-[10px] font-bold uppercase tracking-[0.12em]">
+                        {lang === 'pt' ? 'Destaque' : 'Featured'}
+                      </span>
+                    )}
                     <div className="absolute bottom-3 left-3 right-3">
                       <p className="text-xs font-semibold text-[#fffbe2] line-clamp-2 leading-snug">
                         {item.title}
@@ -149,10 +161,11 @@ export function FolderGalleryModal({ folder, lang, onBack }: FolderGalleryModalP
                 return (
                   <motion.article
                     key={item.id}
-                    initial={{ opacity: 0, y: 16 }}
+                    initial={{ opacity: 0, y: 24 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: idx * 0.05, duration: 0.28 }}
-                    className="group rounded-2xl bg-[#151515] border border-[#fffbe2]/12 hover:border-[#ffc800]/50 overflow-hidden flex flex-col transition-colors duration-200"
+                    transition={{ delay: 0.1 + Math.min(idx * 0.06, 0.4), duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                    whileHover={{ y: -4, transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1] } }}
+                    className="group rounded-2xl bg-[#151515] border border-[#fffbe2]/12 hover:border-[#ffc800]/50 overflow-hidden flex flex-col gallery-card"
                   >
                     <button
                       type="button"
@@ -220,10 +233,11 @@ export function FolderGalleryModal({ folder, lang, onBack }: FolderGalleryModalP
                 return (
                   <motion.article
                     key={item.id}
-                    initial={{ opacity: 0, y: 16 }}
+                    initial={{ opacity: 0, y: 24 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: idx * 0.05, duration: 0.28 }}
-                    className="group rounded-2xl bg-[#151515] border border-[#fffbe2]/12 hover:border-[#ffc800]/50 overflow-hidden flex flex-col transition-colors duration-200"
+                    transition={{ delay: 0.1 + Math.min(idx * 0.06, 0.4), duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                    whileHover={{ y: -4, transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1] } }}
+                    className="group rounded-2xl bg-[#151515] border border-[#fffbe2]/12 hover:border-[#ffc800]/50 overflow-hidden flex flex-col gallery-card"
                   >
                     <button
                       type="button"
@@ -288,16 +302,18 @@ export function FolderGalleryModal({ folder, lang, onBack }: FolderGalleryModalP
                     key={item.id}
                     type="button"
                     onClick={() => openItem(idx)}
-                    initial={{ opacity: 0, y: 14 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: Math.min(idx * 0.03, 0.35), duration: 0.25 }}
-                    className="group relative aspect-[4/5] rounded-2xl overflow-hidden bg-[#151515] border border-[#fffbe2]/12 hover:border-[#ffc800]/60 text-left cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffc800]"
+                    initial={{ opacity: 0, y: 24, scale: 0.96 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    transition={{ delay: 0.1 + Math.min(idx * 0.035, 0.45), duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                    whileHover={{ y: -4, transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1] } }}
+                    className="group relative aspect-[4/5] rounded-2xl overflow-hidden bg-[#151515] border border-[#fffbe2]/12 hover:border-[#ffc800]/60 text-left cursor-pointer gallery-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffc800]"
                   >
                     <img
                       src={item.src}
                       alt={item.title}
                       loading="lazy"
-                      className="w-full h-full object-cover transition-transform duration-400 ease-out group-hover:scale-105"
+                      decoding="async"
+                      className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.06]"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-200 flex flex-col justify-end p-3.5">
                       <p className="text-xs sm:text-sm font-semibold text-[#fffbe2] leading-snug line-clamp-2">
@@ -386,7 +402,7 @@ export function FolderGalleryModal({ folder, lang, onBack }: FolderGalleryModalP
                 <div className="flex flex-col items-center gap-4 h-full justify-center">
                   <div className="relative h-[min(72vh,640px)] aspect-[9/16] rounded-2xl overflow-hidden bg-black border border-[#fffbe2]/15">
                     <iframe
-                      src={`https://www.youtube.com/embed/${activeItem.ytId}?autoplay=1&rel=0`}
+                      src={`https://www.youtube-nocookie.com/embed/${activeItem.ytId}?autoplay=1&rel=0&playsinline=1`}
                       title={activeItem.title}
                       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                       allowFullScreen

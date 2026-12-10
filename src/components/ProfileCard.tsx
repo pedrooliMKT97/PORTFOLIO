@@ -40,8 +40,12 @@ export function ProfileCard({
         >
           <div className="relative w-full h-full">
             <img
-              src="/assets/aistudio/Group_54_640fcac9.png"
+              src="/assets/aistudio/Group_54_640fcac9.webp"
               alt="Pedro Oliveira — peagá criativo"
+              width={1500}
+              height={2002}
+              fetchPriority="high"
+              decoding="async"
               className="w-full h-full object-contain pointer-events-none"
               draggable={false}
             />

@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { useCallback, useState } from 'react';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import {
   FOLDERS,
   type ActiveModal,
@@ -11,11 +11,20 @@ import { FolderCard } from './components/FolderCard';
 import { FolderGalleryModal } from './components/FolderGalleryModal';
 import { AboutView } from './components/AboutView';
 import { ContactView } from './components/ContactView';
+import { IntroOverlay, shouldShowIntro } from './components/IntroOverlay';
+import { TiltCard } from './components/TiltCard';
+
+const EASE_OUT: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 export default function App() {
   const [lang, setLang] = useState<Language>('pt');
   const [isCardFlipped, setIsCardFlipped] = useState(false);
   const [activeModal, setActiveModal] = useState<ActiveModal>(null);
+  const [showIntro, setShowIntro] = useState(shouldShowIntro);
+  const [isReady, setIsReady] = useState(() => !shouldShowIntro());
+
+  const handleReveal = useCallback(() => setIsReady(true), []);
+  const handleIntroFinish = useCallback(() => setShowIntro(false), []);
 
   const activeFolder =
     activeModal && activeModal !== 'quem-sou-eu' && activeModal !== 'contato'
@@ -23,6 +32,7 @@ export default function App() {
       : undefined;
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="min-h-screen w-full bg-[#052c24] text-[#fffbe2] flex items-center justify-center px-5 py-6 sm:px-6 lg:px-8 lg:py-6">
       <main
         aria-label="Portfólio de Pedro Oliveira"
@@ -32,11 +42,12 @@ export default function App() {
         <div className="grid grid-cols-1 lg:grid-cols-[38.3fr_53.2fr_8.6fr] gap-4 lg:gap-4 items-stretch">
           {/* Left Column: Flippable Cream Profile Card with Left-Edge US/BR Flags */}
           <motion.div
-            initial={{ opacity: 0, x: -14 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+            initial={{ opacity: 0, y: 28, scale: 0.97 }}
+            animate={isReady ? { opacity: 1, y: 0, scale: 1 } : undefined}
+            transition={{ duration: 0.8, delay: 0.25, ease: EASE_OUT }}
             className="w-full max-w-[440px] mx-auto lg:max-w-none flex items-stretch"
           >
+            <TiltCard>
             <ProfileCard
               lang={lang}
               onChangeLang={setLang}
@@ -44,6 +55,7 @@ export default function App() {
               onToggleFlip={() => setIsCardFlipped((prev) => !prev)}
               onOpenAbout={() => setActiveModal('quem-sou-eu')}
             />
+            </TiltCard>
           </motion.div>
 
           {/* Center Column: 2x3 Grid of 6 Charcoal & Gold Folders */}
@@ -58,6 +70,7 @@ export default function App() {
                   folder={folder}
                   lang={lang}
                   index={index}
+                  isReady={isReady}
                   onOpen={(id) => setActiveModal(id)}
                 />
               ))}
@@ -71,14 +84,16 @@ export default function App() {
               onClick={() => setActiveModal('contato')}
               aria-label={lang === 'pt' ? 'Abrir contato' : 'Open contact'}
               data-testid="contact-bar-btn"
-              initial={{ opacity: 0, x: 14 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.4, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-              className="contact-bar-card relative w-full aspect-[6/1] lg:aspect-auto lg:h-full rounded-[14px] overflow-hidden cursor-pointer flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffc800]"
+              initial={{ opacity: 0, y: 28 }}
+              animate={isReady ? { opacity: 1, y: 0 } : undefined}
+              transition={{ duration: 0.8, delay: 0.55, ease: EASE_OUT }}
+              whileHover={{ y: -6, transition: { duration: 0.45, ease: EASE_OUT } }}
+              whileTap={{ scale: 0.985, transition: { duration: 0.12 } }}
+              className="contact-bar-card group relative w-full aspect-[6/1] lg:aspect-auto lg:h-full rounded-[14px] overflow-hidden cursor-pointer flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffc800]"
             >
               {lang === 'pt' ? (
                 <img
-                  src="/assets/aistudio/Group_55_ef68b895.png"
+                  src="/assets/aistudio/Group_55_ef68b895.webp"
                   alt="Contato"
                   className="hidden lg:block w-full h-full object-fill rounded-[14px] pointer-events-none"
                   draggable={false}
@@ -130,6 +145,11 @@ export default function App() {
           />
         )}
       </AnimatePresence>
+
+      {showIntro && (
+        <IntroOverlay onReveal={handleReveal} onFinish={handleIntroFinish} />
+      )}
     </div>
+    </MotionConfig>
   );
 }

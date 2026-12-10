@@ -158,7 +158,7 @@ export const SOCIAL_LINKS: SocialLinkItem[] = [
 export const FOLDERS: FolderConfig[] = [
   {
     id: 'design-grafico',
-    imageSrc: '/assets/aistudio/Group_56_97927ed3.png',
+    imageSrc: '/assets/aistudio/Group_56_97927ed3.webp',
     titlePt: 'Design Gráfico',
     titleEn: 'Graphic Design',
     enLine1: 'Graphic',
@@ -171,7 +171,7 @@ export const FOLDERS: FolderConfig[] = [
   },
   {
     id: 'social-media',
-    imageSrc: '/assets/aistudio/Group_57_f192a148.png',
+    imageSrc: '/assets/aistudio/Group_57_f192a148.webp',
     titlePt: 'Social Media',
     titleEn: 'Social Media',
     enLine1: 'Social',
@@ -184,7 +184,7 @@ export const FOLDERS: FolderConfig[] = [
   },
   {
     id: 'identidade-visual',
-    imageSrc: '/assets/aistudio/Group_59_07fd4e16.png',
+    imageSrc: '/assets/aistudio/Group_59_07fd4e16.webp',
     titlePt: 'Identidade visual',
     titleEn: 'Visual Identity',
     enLine1: 'Visual',
@@ -197,7 +197,7 @@ export const FOLDERS: FolderConfig[] = [
   },
   {
     id: 'edicao-video',
-    imageSrc: '/assets/aistudio/Group_58_decc6b10.png',
+    imageSrc: '/assets/aistudio/Group_58_decc6b10.webp',
     titlePt: 'Edição de vídeo',
     titleEn: 'Video Editing',
     enLine1: 'Video',
@@ -210,7 +210,7 @@ export const FOLDERS: FolderConfig[] = [
   },
   {
     id: 'landing-pages',
-    imageSrc: '/assets/aistudio/Group_60_a96b0e87.png',
+    imageSrc: '/assets/aistudio/Group_60_a96b0e87.webp',
     titlePt: 'Landing Pages',
     titleEn: 'Landing Pages',
     enLine1: 'Landing',
@@ -223,7 +223,7 @@ export const FOLDERS: FolderConfig[] = [
   },
   {
     id: 'quem-sou-eu',
-    imageSrc: '/assets/aistudio/Group_61_1bf4ec46.png',
+    imageSrc: '/assets/aistudio/Group_61_1bf4ec46.webp',
     titlePt: 'Quem sou eu?',
     titleEn: 'Who am I?',
     enLine1: 'Who',
@@ -593,6 +593,17 @@ export const IDENTITY_ITEMS: IdentityItem[] = [
 ];
 
 export const VIDEO_ITEMS: VideoItem[] = [
+  {
+    id: 'vid-destaque-15PAxRqL77w',
+    type: 'video',
+    title: 'Reel em destaque',
+    client: 'Edição & Motion',
+    ytId: '15PAxRqL77w',
+    ytUrl: 'https://www.youtube.com/shorts/15PAxRqL77w',
+    src: 'https://i.ytimg.com/vi/15PAxRqL77w/maxresdefault.jpg',
+    w: 720,
+    h: 1280,
+  },
   {
     id: 'vid-treinamento',
     type: 'video',
