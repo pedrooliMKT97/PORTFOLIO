@@ -135,10 +135,3 @@
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 200, 0, 0.55);
 }
-
-@media (prefers-reduced-motion: reduce) {
-  * {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-  }
-}

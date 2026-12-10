@@ -1,4 +1,5 @@
-import { motion } from 'motion/react';
+import { useEffect, useRef } from 'react';
+import { motion, useAnimate } from 'motion/react';
 import { ArrowUpRight, RotateCw } from 'lucide-react';
 import {
   PROFILE_COPY,
@@ -24,13 +25,31 @@ export function ProfileCard({
   onOpenAbout,
 }: ProfileCardProps) {
   const copy = PROFILE_COPY[lang];
+  const [liftScope, animateLift] = useAnimate();
+  const isFirstRender = useRef(true);
+
+  // Ao virar: o cartão "levanta" da mesa, gira e assenta de volta
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+    animateLift(
+      liftScope.current,
+      { scale: [1, 0.9, 1.02, 1], y: [0, -18, 0, 0] },
+      { duration: 0.9, times: [0, 0.4, 0.8, 1], ease: [0.16, 1, 0.3, 1] }
+    );
+  }, [isFlipped, animateLift, liftScope]);
 
   return (
-    <div className="relative w-full aspect-[5026/6708] perspective-1600 select-none">
+    <div
+      ref={liftScope}
+      className="relative w-full aspect-[5026/6708] perspective-1600 select-none"
+    >
       <motion.div
         className="relative w-full h-full preserve-3d"
         animate={{ rotateY: isFlipped ? 180 : 0 }}
-        transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+        transition={{ type: 'spring', stiffness: 70, damping: 13, mass: 1 }}
       >
         {/* FRONT FACE */}
         <div

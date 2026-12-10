@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { revealFrom, type OriginRect } from '../utils/reveal';
 import { motion } from 'motion/react';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import {
@@ -11,12 +12,13 @@ import {
 import { SocialBrandIcon } from './SocialIcons';
 
 interface AboutViewProps {
+  originRect?: OriginRect | null;
   lang: Language;
   onBack: () => void;
   onOpenContact: () => void;
 }
 
-export function AboutView({ lang, onBack, onOpenContact }: AboutViewProps) {
+export function AboutView({ lang, onBack, onOpenContact, originRect }: AboutViewProps) {
   const copy = PROFILE_COPY[lang];
 
   useEffect(() => {
@@ -33,10 +35,7 @@ export function AboutView({ lang, onBack, onOpenContact }: AboutViewProps) {
       aria-modal="true"
       aria-label={lang === 'pt' ? 'Quem sou eu?' : 'Who am I?'}
       data-testid="about-view"
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: 12 }}
-      transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+      {...revealFrom(originRect)}
       className="fixed inset-0 z-40 bg-[#052c24] flex flex-col overflow-hidden"
     >
       {/* Centered Header: Back Button + Title */}

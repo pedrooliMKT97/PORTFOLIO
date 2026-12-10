@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { revealFrom, type OriginRect } from '../utils/reveal';
 import { motion } from 'motion/react';
 import { ArrowLeft, ArrowUpRight, Send } from 'lucide-react';
 import {
@@ -11,11 +12,12 @@ import { buildWhatsAppUrl } from '../utils/portfolioHelpers';
 import { SocialBrandIcon } from './SocialIcons';
 
 interface ContactViewProps {
+  originRect?: OriginRect | null;
   lang: Language;
   onBack: () => void;
 }
 
-export function ContactView({ lang, onBack }: ContactViewProps) {
+export function ContactView({ lang, onBack, originRect }: ContactViewProps) {
   const copy = PROFILE_COPY[lang];
   const [name, setName] = useState('');
   const [selectedService, setSelectedService] = useState(
@@ -44,10 +46,7 @@ export function ContactView({ lang, onBack }: ContactViewProps) {
       aria-modal="true"
       aria-label={lang === 'pt' ? 'Contato' : 'Contact'}
       data-testid="contact-view"
-      initial={{ opacity: 0, x: 24 }}
-      animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: 20 }}
-      transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+      {...revealFrom(originRect)}
       className="fixed inset-0 z-40 bg-[#052c24] flex flex-col overflow-hidden"
     >
       {/* Centered Top Bar */}

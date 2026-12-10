@@ -17,14 +17,16 @@ import {
   type PortfolioItem,
 } from '../data/portfolioData';
 import { getItemsForFolder, wrapIndex } from '../utils/portfolioHelpers';
+import { CONTENT_DELAY, revealFrom, type OriginRect } from '../utils/reveal';
 
 interface FolderGalleryModalProps {
   folder: FolderConfig;
   lang: Language;
   onBack: () => void;
+  originRect?: OriginRect | null;
 }
 
-export function FolderGalleryModal({ folder, lang, onBack }: FolderGalleryModalProps) {
+export function FolderGalleryModal({ folder, lang, onBack, originRect }: FolderGalleryModalProps) {
   const copy = PROFILE_COPY[lang];
   const items = getItemsForFolder(folder.id);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
@@ -73,10 +75,7 @@ export function FolderGalleryModal({ folder, lang, onBack }: FolderGalleryModalP
       aria-modal="true"
       aria-label={title}
       data-testid={`gallery-view-${folder.id}`}
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: 16 }}
-      transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+      {...revealFrom(originRect)}
       className="fixed inset-0 z-40 bg-[#0a0a0a]/98 backdrop-blur-md flex flex-col overflow-hidden"
     >
       {/* Top Bar with Centered Back Button + Title (no subtitle) */}
@@ -112,7 +111,7 @@ export function FolderGalleryModal({ folder, lang, onBack }: FolderGalleryModalP
                     onClick={() => openItem(idx)}
                     initial={{ opacity: 0, y: 24, scale: 0.96 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
-                    transition={{ delay: 0.12 + idx * 0.06, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                    transition={{ delay: CONTENT_DELAY + idx * 0.06, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
                     whileHover={{ y: -4, transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1] } }}
                     className={`group relative aspect-[9/16] ${idx === 0 ? 'lg:col-span-2 lg:row-span-2 lg:aspect-auto' : ''} rounded-2xl overflow-hidden bg-[#151515] border border-[#fffbe2]/12 hover:border-[#ffc800]/60 text-left cursor-pointer gallery-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffc800]`}
                   >
@@ -128,25 +127,12 @@ export function FolderGalleryModal({ folder, lang, onBack }: FolderGalleryModalP
                       }}
                       className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.07]"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent opacity-80 group-hover:opacity-95 transition-opacity" />
+                    <div className="absolute inset-0 bg-black/10 group-hover:bg-black/25 transition-colors duration-300" />
                     <span className="absolute inset-0 flex items-center justify-center">
                       <span className="play-chip w-12 h-12 rounded-full bg-[#fffbe2] group-hover:bg-[#ffc800] text-[#151515] flex items-center justify-center shadow-lg">
                         <Play className="w-5 h-5 fill-current ml-0.5" aria-hidden="true" />
                       </span>
                     </span>
-                    {idx === 0 && (
-                      <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#ffc800] text-[#151515] text-[10px] font-bold uppercase tracking-[0.12em]">
-                        {lang === 'pt' ? 'Destaque' : 'Featured'}
-                      </span>
-                    )}
-                    <div className="absolute bottom-3 left-3 right-3">
-                      <p className="text-xs font-semibold text-[#fffbe2] line-clamp-2 leading-snug">
-                        {item.title}
-                      </p>
-                      <p className="text-[11px] text-[#fffbe2]/65 mt-0.5 truncate">
-                        {item.client}
-                      </p>
-                    </div>
                   </motion.button>
                 );
               })}
@@ -157,13 +143,12 @@ export function FolderGalleryModal({ folder, lang, onBack }: FolderGalleryModalP
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {items.map((item, idx) => {
                 if (item.type !== 'site') return null;
-                const kind = lang === 'pt' ? item.kindPt : item.kindEn;
                 return (
                   <motion.article
                     key={item.id}
                     initial={{ opacity: 0, y: 24 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.1 + Math.min(idx * 0.06, 0.4), duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                    transition={{ delay: CONTENT_DELAY + Math.min(idx * 0.06, 0.4), duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
                     whileHover={{ y: -4, transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1] } }}
                     className="group rounded-2xl bg-[#151515] border border-[#fffbe2]/12 hover:border-[#ffc800]/50 overflow-hidden flex flex-col gallery-card"
                   >
@@ -179,46 +164,11 @@ export function FolderGalleryModal({ folder, lang, onBack }: FolderGalleryModalP
                         className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-105"
                       />
                       <span className="absolute inset-0 bg-black/0 group-hover:bg-black/35 transition-colors flex items-center justify-center">
-                        <span className="opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-200 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#fffbe2] text-[#151515] text-xs font-semibold">
-                          <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>{copy.seePreview}</span>
+                        <span className="play-chip opacity-0 group-hover:opacity-100 w-12 h-12 rounded-full bg-[#ffc800] text-[#151515] inline-flex items-center justify-center transition-opacity duration-300">
+                          <Maximize2 className="w-5 h-5" aria-hidden="true" />
                         </span>
                       </span>
                     </button>
-
-                    <div className="p-5 flex items-center justify-between gap-4">
-                      <div className="min-w-0">
-                        <h2 className="font-display text-xl text-[#fffbe2] truncate">
-                          {item.title}
-                        </h2>
-                        <p className="text-xs text-[#fffbe2]/60 mt-0.5 truncate">{kind}</p>
-                      </div>
-
-                      <div className="flex items-center gap-2 shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => openItem(idx)}
-                          className="px-3.5 py-2 rounded-lg bg-[#fffbe2]/10 hover:bg-[#fffbe2]/20 text-[#fffbe2] text-xs font-medium transition-colors cursor-pointer whitespace-nowrap"
-                        >
-                          {copy.seePreview}
-                        </button>
-                        {item.url ? (
-                          <a
-                            href={item.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#ffc800] hover:brightness-95 text-[#151515] text-xs font-semibold transition-all whitespace-nowrap"
-                          >
-                            <span>{copy.visitSite}</span>
-                            <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-                          </a>
-                        ) : (
-                          <span className="text-xs text-[#fffbe2]/45 whitespace-nowrap">
-                            {copy.soon}
-                          </span>
-                        )}
-                      </div>
-                    </div>
                   </motion.article>
                 );
               })}
@@ -229,13 +179,12 @@ export function FolderGalleryModal({ folder, lang, onBack }: FolderGalleryModalP
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {items.map((item, idx) => {
                 if (item.type !== 'id') return null;
-                const sub = lang === 'pt' ? item.subtitlePt : item.subtitleEn;
                 return (
                   <motion.article
                     key={item.id}
                     initial={{ opacity: 0, y: 24 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.1 + Math.min(idx * 0.06, 0.4), duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                    transition={{ delay: CONTENT_DELAY + Math.min(idx * 0.06, 0.4), duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
                     whileHover={{ y: -4, transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1] } }}
                     className="group rounded-2xl bg-[#151515] border border-[#fffbe2]/12 hover:border-[#ffc800]/50 overflow-hidden flex flex-col gallery-card"
                   >
@@ -251,41 +200,15 @@ export function FolderGalleryModal({ folder, lang, onBack }: FolderGalleryModalP
                         className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                       />
                       <span className="absolute inset-0 bg-black/0 group-hover:bg-black/35 transition-colors flex items-center justify-center">
-                        <span className="opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-200 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#fffbe2] text-[#151515] text-xs font-semibold">
+                        <span className="play-chip opacity-0 group-hover:opacity-100 w-12 h-12 rounded-full bg-[#ffc800] text-[#151515] inline-flex items-center justify-center transition-opacity duration-300">
                           {item.slides ? (
-                            <>
-                              <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
-                              <span>{copy.viewManual}</span>
-                            </>
+                            <BookOpen className="w-5 h-5" aria-hidden="true" />
                           ) : (
-                            <>
-                              <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
-                              <span>{copy.seePreview}</span>
-                            </>
+                            <Maximize2 className="w-5 h-5" aria-hidden="true" />
                           )}
                         </span>
                       </span>
                     </button>
-
-                    <div className="p-5 flex items-center justify-between gap-3">
-                      <div className="min-w-0">
-                        <h2 className="font-display text-lg text-[#fffbe2] truncate">
-                          {item.title}
-                        </h2>
-                        <p className="text-xs text-[#fffbe2]/60 mt-0.5 truncate">{sub}</p>
-                      </div>
-                      {item.presentationUrl && (
-                        <a
-                          href={item.presentationUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#ffc800] hover:brightness-95 text-[#151515] text-xs font-semibold transition-all whitespace-nowrap shrink-0"
-                        >
-                          <span>{copy.seePresentation}</span>
-                          <ExternalLink className="w-3 h-3" aria-hidden="true" />
-                        </a>
-                      )}
-                    </div>
                   </motion.article>
                 );
               })}
@@ -296,7 +219,6 @@ export function FolderGalleryModal({ folder, lang, onBack }: FolderGalleryModalP
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5">
               {items.map((item, idx) => {
                 if (item.type !== 'art') return null;
-                const cat = lang === 'pt' ? item.categoryPt : item.categoryEn;
                 return (
                   <motion.button
                     key={item.id}
@@ -304,7 +226,7 @@ export function FolderGalleryModal({ folder, lang, onBack }: FolderGalleryModalP
                     onClick={() => openItem(idx)}
                     initial={{ opacity: 0, y: 24, scale: 0.96 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
-                    transition={{ delay: 0.1 + Math.min(idx * 0.035, 0.45), duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                    transition={{ delay: CONTENT_DELAY + Math.min(idx * 0.035, 0.45), duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
                     whileHover={{ y: -4, transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1] } }}
                     className="group relative aspect-[4/5] rounded-2xl overflow-hidden bg-[#151515] border border-[#fffbe2]/12 hover:border-[#ffc800]/60 text-left cursor-pointer gallery-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffc800]"
                   >
@@ -315,12 +237,11 @@ export function FolderGalleryModal({ folder, lang, onBack }: FolderGalleryModalP
                       decoding="async"
                       className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.06]"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-200 flex flex-col justify-end p-3.5">
-                      <p className="text-xs sm:text-sm font-semibold text-[#fffbe2] leading-snug line-clamp-2">
-                        {item.title}
-                      </p>
-                      <p className="text-[11px] text-[#ffc800] mt-0.5 truncate">{cat}</p>
-                    </div>
+                    <span className="absolute inset-0 bg-black/0 group-hover:bg-black/25 transition-colors duration-300 flex items-center justify-center">
+                      <span className="play-chip opacity-0 group-hover:opacity-100 w-11 h-11 rounded-full bg-[#ffc800] text-[#151515] inline-flex items-center justify-center transition-opacity duration-300">
+                        <Maximize2 className="w-4 h-4" aria-hidden="true" />
+                      </span>
+                    </span>
                   </motion.button>
                 );
               })}

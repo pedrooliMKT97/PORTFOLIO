@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { AnimatePresence, MotionConfig, motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   FOLDERS,
   type ActiveModal,
@@ -13,6 +13,7 @@ import { AboutView } from './components/AboutView';
 import { ContactView } from './components/ContactView';
 import { IntroOverlay, shouldShowIntro } from './components/IntroOverlay';
 import { TiltCard } from './components/TiltCard';
+import { rectFromElement, type OriginRect } from './utils/reveal';
 
 const EASE_OUT: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
@@ -20,6 +21,12 @@ export default function App() {
   const [lang, setLang] = useState<Language>('pt');
   const [isCardFlipped, setIsCardFlipped] = useState(false);
   const [activeModal, setActiveModal] = useState<ActiveModal>(null);
+  const [originRect, setOriginRect] = useState<OriginRect | null>(null);
+
+  const openModal = (id: ActiveModal, el?: Element | null) => {
+    setOriginRect(rectFromElement(el ?? null));
+    setActiveModal(id);
+  };
   const [showIntro, setShowIntro] = useState(shouldShowIntro);
   const [isReady, setIsReady] = useState(() => !shouldShowIntro());
 
@@ -32,7 +39,6 @@ export default function App() {
       : undefined;
 
   return (
-    <MotionConfig reducedMotion="user">
     <div className="min-h-screen w-full bg-[#052c24] text-[#fffbe2] flex items-center justify-center px-5 py-6 sm:px-6 lg:px-8 lg:py-6">
       <main
         aria-label="Portfólio de Pedro Oliveira"
@@ -53,7 +59,7 @@ export default function App() {
               onChangeLang={setLang}
               isFlipped={isCardFlipped}
               onToggleFlip={() => setIsCardFlipped((prev) => !prev)}
-              onOpenAbout={() => setActiveModal('quem-sou-eu')}
+              onOpenAbout={() => openModal('quem-sou-eu')}
             />
             </TiltCard>
           </motion.div>
@@ -71,7 +77,7 @@ export default function App() {
                   lang={lang}
                   index={index}
                   isReady={isReady}
-                  onOpen={(id) => setActiveModal(id)}
+                  onOpen={(id, el) => openModal(id, el)}
                 />
               ))}
             </div>
@@ -81,7 +87,7 @@ export default function App() {
           <div className="flex items-stretch max-w-[440px] w-full mx-auto lg:max-w-none">
             <motion.button
               type="button"
-              onClick={() => setActiveModal('contato')}
+              onClick={(e) => openModal('contato', e.currentTarget)}
               aria-label={lang === 'pt' ? 'Abrir contato' : 'Open contact'}
               data-testid="contact-bar-btn"
               initial={{ opacity: 0, y: 28 }}
@@ -123,6 +129,7 @@ export default function App() {
           <FolderGalleryModal
             key={activeFolder.id}
             folder={activeFolder}
+            originRect={originRect}
             lang={lang}
             onBack={() => setActiveModal(null)}
           />
@@ -132,8 +139,9 @@ export default function App() {
           <AboutView
             key="quem-sou-eu"
             lang={lang}
+            originRect={originRect}
             onBack={() => setActiveModal(null)}
-            onOpenContact={() => setActiveModal('contato')}
+            onOpenContact={() => openModal('contato')}
           />
         )}
 
@@ -141,6 +149,7 @@ export default function App() {
           <ContactView
             key="contato"
             lang={lang}
+            originRect={originRect}
             onBack={() => setActiveModal(null)}
           />
         )}
@@ -150,6 +159,5 @@ export default function App() {
         <IntroOverlay onReveal={handleReveal} onFinish={handleIntroFinish} />
       )}
     </div>
-    </MotionConfig>
   );
 }

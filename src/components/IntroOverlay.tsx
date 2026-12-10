@@ -7,12 +7,10 @@ import { motion } from 'motion/react';
  * 2) Transição em grid: a tela vira uma grade de blocos que se recolhem do centro
  *    para as bordas, revelando o portfólio por baixo.
  *
- * - Aparece uma vez por sessão (sessionStorage).
+ * - Aparece sempre que o site é carregado (use ?nointro para pular).
  * - Clique, toque ou qualquer tecla pulam direto para a transição.
- * - Respeita prefers-reduced-motion (não exibe a intro).
  */
 
-const STORAGE_KEY = 'peaga-intro-seen';
 const EASE_OUT: [number, number, number, number] = [0.16, 1, 0.3, 1];
 const EASE_IN_OUT: [number, number, number, number] = [0.76, 0, 0.24, 1];
 
@@ -27,12 +25,8 @@ type Phase = 'write' | 'grid';
 
 export function shouldShowIntro(): boolean {
   if (typeof window === 'undefined') return false;
-  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return false;
-  try {
-    return window.sessionStorage.getItem(STORAGE_KEY) !== '1';
-  } catch {
-    return true;
-  }
+  // ?nointro na URL pula a intro (útil para compartilhar links diretos)
+  return !new URLSearchParams(window.location.search).has('nointro');
 }
 
 interface IntroOverlayProps {
@@ -93,11 +87,6 @@ export function IntroOverlay({ onReveal, onFinish }: IntroOverlayProps) {
   // Ao entrar no grid: libera o site e agenda o fim
   useEffect(() => {
     if (phase !== 'grid') return;
-    try {
-      window.sessionStorage.setItem(STORAGE_KEY, '1');
-    } catch {
-      /* ignore */
-    }
     onReveal();
     const maxDist = Math.hypot(cols / 2, rows / 2);
     const total = 0.15 + maxDist * 0.06 + 0.7;

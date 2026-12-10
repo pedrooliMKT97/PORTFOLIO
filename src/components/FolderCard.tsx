@@ -7,7 +7,7 @@ interface FolderCardProps {
   lang: Language;
   index: number;
   isReady?: boolean;
-  onOpen: (id: FolderConfig['id']) => void;
+  onOpen: (id: FolderConfig['id'], el: Element) => void;
 }
 
 export function FolderCard({ folder, lang, index, isReady = true, onOpen }: FolderCardProps) {
@@ -16,7 +16,7 @@ export function FolderCard({ folder, lang, index, isReady = true, onOpen }: Fold
   return (
     <motion.button
       type="button"
-      onClick={() => onOpen(folder.id)}
+      onClick={(e) => onOpen(folder.id, e.currentTarget)}
       aria-label={title}
       data-testid={`folder-btn-${folder.id}`}
       initial={{ opacity: 0, y: 32, scale: 0.94 }}
