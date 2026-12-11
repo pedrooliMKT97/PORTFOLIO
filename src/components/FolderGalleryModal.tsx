@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowLeft,
@@ -16,14 +16,62 @@ import {
   type Language,
   type PortfolioItem,
 } from '../data/portfolioData';
-import { getItemsForFolder, wrapIndex } from '../utils/portfolioHelpers';
-import { CONTENT_DELAY, revealFrom, type OriginRect } from '../utils/reveal';
+import {
+  getItemsForFolder,
+  preloadImages,
+  thumbOf,
+  wrapIndex,
+} from '../utils/portfolioHelpers';
+import { CONTENT_DELAY, RevealShell, type OriginRect } from '../utils/reveal';
 
 interface FolderGalleryModalProps {
   folder: FolderConfig;
   lang: Language;
   onBack: () => void;
   originRect?: OriginRect | null;
+}
+
+/** Entrada escalonada feita em CSS (compositor), sem um motion por card. */
+function enterStyle(idx: number, step = 0.04): CSSProperties {
+  return { animationDelay: `${CONTENT_DELAY + Math.min(idx * step, 0.4)}s` };
+}
+
+/** Mostra a miniatura na hora e troca pela imagem cheia quando ela termina de carregar. */
+function ProgressiveImg({
+  full,
+  alt,
+  className,
+}: {
+  full: string;
+  alt: string;
+  className?: string;
+}) {
+  const thumb = thumbOf(full);
+  const [src, setSrc] = useState(thumb);
+
+  useEffect(() => {
+    setSrc(thumb);
+    if (thumb === full) return;
+    let alive = true;
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = full;
+    img
+      .decode()
+      .catch(() => undefined)
+      .then(() => alive && setSrc(full));
+    return () => {
+      alive = false;
+    };
+  }, [full, thumb]);
+
+  return <img src={src} alt={alt} decoding="async" className={className} />;
+}
+
+function fullSrcOf(item: PortfolioItem): string {
+  if (item.type === 'site') return item.fullSrc;
+  if (item.type === 'id' && item.slides) return item.slides[0];
+  return item.src;
 }
 
 export function FolderGalleryModal({ folder, lang, onBack, originRect }: FolderGalleryModalProps) {
@@ -62,6 +110,21 @@ export function FolderGalleryModal({ folder, lang, onBack, originRect }: FolderG
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [activeIndex, items.length, onBack]);
 
+  // No lightbox: já baixa o anterior e o próximo para a navegação ficar instantânea
+  useEffect(() => {
+    if (activeIndex === null || items.length < 2) return;
+    const next = items[wrapIndex(activeIndex, 1, items.length)];
+    const prev = items[wrapIndex(activeIndex, -1, items.length)];
+    preloadImages([fullSrcOf(next), fullSrcOf(prev)]);
+  }, [activeIndex, items]);
+
+  // Manual da marca: pré-carrega a próxima prancha
+  useEffect(() => {
+    if (activeItem?.type !== 'id' || !activeItem.slides) return;
+    const s = activeItem.slides;
+    preloadImages([s[wrapIndex(manualSlideIndex, 1, s.length)]]);
+  }, [activeItem, manualSlideIndex]);
+
   const openItem = (index: number) => {
     setManualSlideIndex(0);
     setActiveIndex(index);
@@ -70,16 +133,17 @@ export function FolderGalleryModal({ folder, lang, onBack, originRect }: FolderG
   const title = lang === 'pt' ? folder.titlePt : folder.titleEn;
 
   return (
-    <motion.div
+    <RevealShell
       role="dialog"
       aria-modal="true"
       aria-label={title}
       data-testid={`gallery-view-${folder.id}`}
-      {...revealFrom(originRect)}
-      className="fixed inset-0 z-40 bg-[#0a0a0a]/98 backdrop-blur-md flex flex-col overflow-hidden"
+      originRect={originRect}
+      panelColor="#0c0c0c"
+      className="flex flex-col overflow-hidden"
     >
       {/* Top Bar with Centered Back Button + Title (no subtitle) */}
-      <header className="shrink-0 border-b border-[#fffbe2]/12 bg-[#151515]/95 px-4 sm:px-8 py-4">
+      <header className="shrink-0 border-b border-[#fffbe2]/12 bg-[#151515] px-4 sm:px-8 py-4">
         <div className="max-w-7xl mx-auto flex items-center justify-center gap-3 sm:gap-4">
           <button
             type="button"
@@ -98,25 +162,22 @@ export function FolderGalleryModal({ folder, lang, onBack, originRect }: FolderG
       </header>
 
       {/* Gallery Grid Content */}
-      <div className="flex-1 overflow-y-auto custom-scrollbar px-4 sm:px-8 py-6 sm:py-8">
+      <div className="flex-1 overflow-y-auto overscroll-contain custom-scrollbar px-4 sm:px-8 py-6 sm:py-8">
         <div className="max-w-7xl mx-auto">
           {folder.id === 'edicao-video' && (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5">
               {items.map((item, idx) => {
                 if (item.type !== 'video') return null;
                 return (
-                  <motion.button
+                  <button
                     key={item.id}
                     type="button"
                     onClick={() => openItem(idx)}
-                    initial={{ opacity: 0, y: 24, scale: 0.96 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    transition={{ delay: CONTENT_DELAY + idx * 0.06, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-                    whileHover={{ y: -4, transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1] } }}
-                    className={`group relative aspect-[9/16] ${idx === 0 ? 'lg:col-span-2 lg:row-span-2 lg:aspect-auto' : ''} rounded-2xl overflow-hidden bg-[#151515] border border-[#fffbe2]/12 hover:border-[#ffc800]/60 text-left cursor-pointer gallery-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffc800]`}
+                    style={enterStyle(idx, 0.05)}
+                    className={`g-in group relative aspect-[9/16] ${idx === 0 ? 'lg:col-span-2 lg:row-span-2 lg:aspect-auto' : ''} rounded-2xl overflow-hidden bg-[#151515] border border-[#fffbe2]/12 hover:border-[#ffc800]/60 text-left cursor-pointer gallery-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffc800]`}
                   >
                     <img
-                      src={item.src}
+                      src={thumbOf(item.src)}
                       alt={item.title}
                       loading={idx < 6 ? 'eager' : 'lazy'}
                       decoding="async"
@@ -125,7 +186,7 @@ export function FolderGalleryModal({ folder, lang, onBack, originRect }: FolderG
                         const fallback = `https://i.ytimg.com/vi/${item.ytId}/hqdefault.jpg`;
                         if (img.src !== fallback) img.src = fallback;
                       }}
-                      className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.07]"
+                      className="gallery-media w-full h-full object-cover"
                     />
                     <div className="absolute inset-0 bg-black/10 group-hover:bg-black/25 transition-colors duration-300" />
                     <span className="absolute inset-0 flex items-center justify-center">
@@ -133,7 +194,7 @@ export function FolderGalleryModal({ folder, lang, onBack, originRect }: FolderG
                         <Play className="w-5 h-5 fill-current ml-0.5" aria-hidden="true" />
                       </span>
                     </span>
-                  </motion.button>
+                  </button>
                 );
               })}
             </div>
@@ -144,13 +205,10 @@ export function FolderGalleryModal({ folder, lang, onBack, originRect }: FolderG
               {items.map((item, idx) => {
                 if (item.type !== 'site') return null;
                 return (
-                  <motion.article
+                  <article
                     key={item.id}
-                    initial={{ opacity: 0, y: 24 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: CONTENT_DELAY + Math.min(idx * 0.06, 0.4), duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-                    whileHover={{ y: -4, transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1] } }}
-                    className="group rounded-2xl bg-[#151515] border border-[#fffbe2]/12 hover:border-[#ffc800]/50 overflow-hidden flex flex-col gallery-card"
+                    style={enterStyle(idx, 0.06)}
+                    className="g-in group rounded-2xl bg-[#151515] border border-[#fffbe2]/12 hover:border-[#ffc800]/50 overflow-hidden flex flex-col gallery-card"
                   >
                     <button
                       type="button"
@@ -158,10 +216,10 @@ export function FolderGalleryModal({ folder, lang, onBack, originRect }: FolderG
                       className="relative aspect-[16/10] w-full overflow-hidden bg-[#0a0a0a] cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffc800]"
                     >
                       <img
-                        src={item.src}
+                        src={thumbOf(item.src)}
                         alt={item.title}
-                        loading="lazy"
-                        className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-105"
+                        decoding="async"
+                        className="gallery-media w-full h-full object-cover object-top"
                       />
                       <span className="absolute inset-0 bg-black/0 group-hover:bg-black/35 transition-colors flex items-center justify-center">
                         <span className="play-chip opacity-0 group-hover:opacity-100 w-12 h-12 rounded-full bg-[#ffc800] text-[#151515] inline-flex items-center justify-center transition-opacity duration-300">
@@ -169,7 +227,7 @@ export function FolderGalleryModal({ folder, lang, onBack, originRect }: FolderG
                         </span>
                       </span>
                     </button>
-                  </motion.article>
+                  </article>
                 );
               })}
             </div>
@@ -180,13 +238,10 @@ export function FolderGalleryModal({ folder, lang, onBack, originRect }: FolderG
               {items.map((item, idx) => {
                 if (item.type !== 'id') return null;
                 return (
-                  <motion.article
+                  <article
                     key={item.id}
-                    initial={{ opacity: 0, y: 24 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: CONTENT_DELAY + Math.min(idx * 0.06, 0.4), duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-                    whileHover={{ y: -4, transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1] } }}
-                    className="group rounded-2xl bg-[#151515] border border-[#fffbe2]/12 hover:border-[#ffc800]/50 overflow-hidden flex flex-col gallery-card"
+                    style={enterStyle(idx, 0.06)}
+                    className="g-in group rounded-2xl bg-[#151515] border border-[#fffbe2]/12 hover:border-[#ffc800]/50 overflow-hidden flex flex-col gallery-card"
                   >
                     <button
                       type="button"
@@ -194,10 +249,10 @@ export function FolderGalleryModal({ folder, lang, onBack, originRect }: FolderG
                       className="relative aspect-[4/3] w-full overflow-hidden bg-[#0a0a0a] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffc800]"
                     >
                       <img
-                        src={item.src}
+                        src={thumbOf(item.src)}
                         alt={item.title}
-                        loading="lazy"
-                        className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                        decoding="async"
+                        className="gallery-media w-full h-full object-cover"
                       />
                       <span className="absolute inset-0 bg-black/0 group-hover:bg-black/35 transition-colors flex items-center justify-center">
                         <span className="play-chip opacity-0 group-hover:opacity-100 w-12 h-12 rounded-full bg-[#ffc800] text-[#151515] inline-flex items-center justify-center transition-opacity duration-300">
@@ -209,7 +264,7 @@ export function FolderGalleryModal({ folder, lang, onBack, originRect }: FolderG
                         </span>
                       </span>
                     </button>
-                  </motion.article>
+                  </article>
                 );
               })}
             </div>
@@ -220,29 +275,26 @@ export function FolderGalleryModal({ folder, lang, onBack, originRect }: FolderG
               {items.map((item, idx) => {
                 if (item.type !== 'art') return null;
                 return (
-                  <motion.button
+                  <button
                     key={item.id}
                     type="button"
                     onClick={() => openItem(idx)}
-                    initial={{ opacity: 0, y: 24, scale: 0.96 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    transition={{ delay: CONTENT_DELAY + Math.min(idx * 0.035, 0.45), duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-                    whileHover={{ y: -4, transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1] } }}
-                    className="group relative aspect-[4/5] rounded-2xl overflow-hidden bg-[#151515] border border-[#fffbe2]/12 hover:border-[#ffc800]/60 text-left cursor-pointer gallery-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffc800]"
+                    style={enterStyle(idx, 0.035)}
+                    className="g-in group relative aspect-[4/5] rounded-2xl overflow-hidden bg-[#151515] border border-[#fffbe2]/12 hover:border-[#ffc800]/60 text-left cursor-pointer gallery-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffc800]"
                   >
                     <img
-                      src={item.src}
+                      src={thumbOf(item.src)}
                       alt={item.title}
-                      loading="lazy"
+                      loading={idx < 10 ? 'eager' : 'lazy'}
                       decoding="async"
-                      className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.06]"
+                      className="gallery-media w-full h-full object-cover"
                     />
                     <span className="absolute inset-0 bg-black/0 group-hover:bg-black/25 transition-colors duration-300 flex items-center justify-center">
                       <span className="play-chip opacity-0 group-hover:opacity-100 w-11 h-11 rounded-full bg-[#ffc800] text-[#151515] inline-flex items-center justify-center transition-opacity duration-300">
                         <Maximize2 className="w-4 h-4" aria-hidden="true" />
                       </span>
                     </span>
-                  </motion.button>
+                  </button>
                 );
               })}
             </div>
@@ -261,7 +313,7 @@ export function FolderGalleryModal({ folder, lang, onBack, originRect }: FolderG
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-50 bg-[#0a0a0a]/95 backdrop-blur-lg flex flex-col p-4 sm:p-6"
+            className="fixed inset-0 z-50 bg-[#0a0a0a] flex flex-col p-4 sm:p-6"
           >
             {/* Lightbox Header */}
             <div className="max-w-6xl w-full mx-auto flex items-center justify-between gap-4 pb-3 border-b border-[#fffbe2]/12">
@@ -312,8 +364,9 @@ export function FolderGalleryModal({ folder, lang, onBack, originRect }: FolderG
             {/* Lightbox Media Stage */}
             <div className="flex-1 min-h-0 max-w-6xl w-full mx-auto py-4 flex items-center justify-center overflow-hidden">
               {activeItem.type === 'art' && (
-                <img
-                  src={activeItem.src}
+                <ProgressiveImg
+                  key={activeItem.id}
+                  full={activeItem.src}
                   alt={activeItem.title}
                   className="max-h-full max-w-full object-contain rounded-xl"
                 />
@@ -364,10 +417,12 @@ export function FolderGalleryModal({ folder, lang, onBack, originRect }: FolderG
                       <span className="text-xs text-[#fffbe2]/50">{copy.soon}</span>
                     )}
                   </div>
-                  <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar rounded-xl border border-[#fffbe2]/15 bg-[#151515]">
+                  <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain custom-scrollbar rounded-xl border border-[#fffbe2]/15 bg-[#151515]">
                     <img
+                      key={activeItem.id}
                       src={activeItem.fullSrc}
                       alt={activeItem.title}
+                      decoding="async"
                       className="w-full h-auto block"
                     />
                   </div>
@@ -382,6 +437,7 @@ export function FolderGalleryModal({ folder, lang, onBack, originRect }: FolderG
                         <img
                           src={activeItem.slides[manualSlideIndex]}
                           alt={`${activeItem.title} — ${manualSlideIndex + 1}`}
+                          decoding="async"
                           className="max-h-full max-w-full object-contain rounded-xl"
                         />
                       </div>
@@ -427,8 +483,9 @@ export function FolderGalleryModal({ folder, lang, onBack, originRect }: FolderG
                     </>
                   ) : (
                     <>
-                      <img
-                        src={activeItem.src}
+                      <ProgressiveImg
+                        key={activeItem.id}
+                        full={activeItem.src}
                         alt={activeItem.title}
                         className="max-h-[75vh] max-w-full object-contain rounded-xl"
                       />
@@ -451,6 +508,6 @@ export function FolderGalleryModal({ folder, lang, onBack, originRect }: FolderG
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.div>
+    </RevealShell>
   );
 }

@@ -51,8 +51,8 @@ function Letter({ char, index, italic }: { char: string; index: number; italic?:
     <span className="inline-block overflow-hidden align-bottom pb-[0.08em] -mb-[0.08em]">
       <motion.span
         className={`inline-block ${italic ? 'italic text-[#ffc800] pr-[0.04em]' : 'text-[#fffbe2]'}`}
-        initial={{ y: '105%', opacity: 0, filter: 'blur(6px)' }}
-        animate={{ y: '0%', opacity: 1, filter: 'blur(0px)' }}
+        initial={{ y: '105%', opacity: 0 }}
+        animate={{ y: '0%', opacity: 1 }}
         transition={{
           duration: 0.6,
           delay: WRITE_START + index * LETTER_STAGGER,
@@ -131,19 +131,12 @@ export function IntroOverlay({ onReveal, onFinish }: IntroOverlayProps) {
         }}
       >
         {tiles.map(({ i, dist }) => (
-          <motion.div
+          <div
             key={i}
-            className="bg-[#052c24] will-change-transform"
-            initial={false}
-            animate={
-              isGrid
-                ? { scale: 0, borderRadius: '22%' }
-                : { scale: 1.02, borderRadius: '0%' }
-            }
-            transition={{
-              duration: 0.7,
-              delay: isGrid ? 0.15 + dist * 0.06 : 0,
-              ease: EASE_IN_OUT,
+            className="intro-tile bg-[#052c24]"
+            style={{
+              transform: isGrid ? 'scale(0)' : 'scale(1.02)',
+              transitionDelay: isGrid ? `${0.15 + dist * 0.06}s` : '0s',
             }}
           />
         ))}
@@ -167,8 +160,8 @@ export function IntroOverlay({ onReveal, onFinish }: IntroOverlayProps) {
         className="absolute inset-0 flex items-center justify-center px-6"
         animate={
           isGrid
-            ? { opacity: 0, scale: 0.96, filter: 'blur(4px)' }
-            : { opacity: 1, scale: 1, filter: 'blur(0px)' }
+            ? { opacity: 0, scale: 0.96 }
+            : { opacity: 1, scale: 1 }
         }
         transition={{ duration: 0.35, ease: EASE_OUT }}
       >
@@ -194,15 +187,6 @@ export function IntroOverlay({ onReveal, onFinish }: IntroOverlayProps) {
             animate={{ scaleX: 1 }}
             transition={{ duration: 0.9, delay: WRITE_END - 0.55, ease: EASE_IN_OUT }}
           />
-
-          <motion.span
-            className="mt-4 text-[10px] sm:text-xs uppercase tracking-[0.35em] text-[#fffbe2]/55"
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: WRITE_END - 0.2, ease: EASE_OUT }}
-          >
-            Pedro Oliveira · Portfólio
-          </motion.span>
         </div>
       </motion.div>
     </div>

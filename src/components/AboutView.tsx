@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
-import { revealFrom, type OriginRect } from '../utils/reveal';
-import { motion } from 'motion/react';
+import { RevealShell, type OriginRect } from '../utils/reveal';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import {
   PROFILE_COPY,
@@ -30,13 +29,14 @@ export function AboutView({ lang, onBack, onOpenContact, originRect }: AboutView
   }, [onBack]);
 
   return (
-    <motion.div
+    <RevealShell
       role="dialog"
       aria-modal="true"
       aria-label={lang === 'pt' ? 'Quem sou eu?' : 'Who am I?'}
       data-testid="about-view"
-      {...revealFrom(originRect)}
-      className="fixed inset-0 z-40 bg-[#052c24] flex flex-col overflow-hidden"
+      originRect={originRect}
+      panelColor="#052c24"
+      className="flex flex-col overflow-hidden"
     >
       {/* Centered Header: Back Button + Title */}
       <header className="shrink-0 border-b border-[#fffbe2]/15 bg-[#04241d] px-4 sm:px-8 py-4">
@@ -223,6 +223,6 @@ export function AboutView({ lang, onBack, onOpenContact, originRect }: AboutView
           </div>
         </div>
       </div>
-    </motion.div>
+    </RevealShell>
   );
 }

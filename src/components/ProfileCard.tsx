@@ -110,22 +110,32 @@ export function ProfileCard({
               }`}
             />
 
-            {/* Mobile-only bottom scroll prompt pill matching mobile mockup */}
-            <button
-              type="button"
-              onClick={() => {
-                const target = document.getElementById('portfolio-folders');
-                if (target) {
-                  target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }
-              }}
-              aria-label={copy.mobileScrollPrompt}
-              data-testid="mobile-scroll-prompt-btn"
+            {/* Mobile-only bottom scroll prompt pill matching mobile mockup.
+                Sem translate (que criava uma camada própria e "vazava" espelhada no verso)
+                e escondida enquanto o card está virado. */}
+            <div
               style={{ top: '77.9%' }}
-              className="lg:hidden absolute left-1/2 -translate-x-1/2 z-20 px-3 py-1 rounded-[6px] bg-[#151515] border border-[#fffbe2]/40 text-[#fffbe2] font-display text-[clamp(1.1rem,5.2vw,1.5rem)] leading-none tracking-[-0.01em] whitespace-nowrap cursor-pointer transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffc800]"
+              className={`lg:hidden absolute inset-x-0 z-20 flex justify-center backface-hidden flip-hide ${
+                isFlipped ? 'is-hidden' : ''
+              }`}
             >
-              {copy.mobileScrollPrompt}
-            </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const target = document.getElementById('portfolio-folders');
+                  if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }
+                }}
+                aria-label={copy.mobileScrollPrompt}
+                aria-hidden={isFlipped}
+                tabIndex={isFlipped ? -1 : 0}
+                data-testid="mobile-scroll-prompt-btn"
+                className="px-3 py-1 rounded-[6px] bg-[#151515] border border-[#fffbe2]/40 text-[#fffbe2] font-display text-[clamp(1.1rem,5.2vw,1.5rem)] leading-none tracking-[-0.01em] whitespace-nowrap cursor-pointer hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffc800]"
+              >
+                {copy.mobileScrollPrompt}
+              </button>
+            </div>
 
             {/* 5 Interactive Social Circles — Icons ALWAYS visible inside circles */}
             {SOCIAL_LINKS.map((social) => (
@@ -212,8 +222,10 @@ export function ProfileCard({
               {/* Centered Funnel Body */}
               <div className="flex flex-col items-center text-center my-auto py-1">
                 <img
-                  src="/portfolio-assets/pedro-card-photo.jpg"
+                  src="/portfolio-assets/thumbs/pedro-card-photo.webp"
                   alt={copy.name}
+                  loading="lazy"
+                  decoding="async"
                   className="w-8 h-8 sm:w-11 sm:h-11 xl:w-13 xl:h-13 rounded-full object-cover object-top border border-[#151515]/15 shrink-0"
                 />
                 <h2 className="font-display text-lg sm:text-2xl xl:text-3xl leading-none text-[#151515] mt-1 sm:mt-1.5">

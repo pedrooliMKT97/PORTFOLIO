@@ -1,6 +1,7 @@
 import { motion } from 'motion/react';
 import { ArrowUpRight } from 'lucide-react';
 import type { FolderConfig, Language } from '../data/portfolioData';
+import { preloadFolder } from '../utils/portfolioHelpers';
 
 interface FolderCardProps {
   folder: FolderConfig;
@@ -17,6 +18,8 @@ export function FolderCard({ folder, lang, index, isReady = true, onOpen }: Fold
     <motion.button
       type="button"
       onClick={(e) => onOpen(folder.id, e.currentTarget)}
+      onPointerEnter={() => preloadFolder(folder.id, 'high')}
+      onFocus={() => preloadFolder(folder.id, 'high')}
       aria-label={title}
       data-testid={`folder-btn-${folder.id}`}
       initial={{ opacity: 0, y: 32, scale: 0.94 }}

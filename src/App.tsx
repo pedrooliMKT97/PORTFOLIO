@@ -1,11 +1,11 @@
-import { useCallback, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   FOLDERS,
   type ActiveModal,
   type Language,
 } from './data/portfolioData';
-import { getFolderConfig } from './utils/portfolioHelpers';
+import { getFolderConfig, preloadFolder } from './utils/portfolioHelpers';
 import { ProfileCard } from './components/ProfileCard';
 import { FolderCard } from './components/FolderCard';
 import { FolderGalleryModal } from './components/FolderGalleryModal';
@@ -16,6 +16,28 @@ import { TiltCard } from './components/TiltCard';
 import { rectFromElement, type OriginRect } from './utils/reveal';
 
 const EASE_OUT: [number, number, number, number] = [0.16, 1, 0.3, 1];
+
+// Só baixa o código da mão no desktop (mouse de verdade e sem "reduzir movimento")
+const SantaHand = lazy(() => import('./components/SantaHand'));
+
+function useDesktopPointer() {
+  const [ok, setOk] = useState(false);
+  useEffect(() => {
+    const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    // ?mao na URL força a mão (para testar com "reduzir movimento" ligado)
+    const force = new URLSearchParams(window.location.search).has('mao');
+    const update = () => setOk(fine.matches && (force || !calm.matches));
+    update();
+    fine.addEventListener('change', update);
+    calm.addEventListener('change', update);
+    return () => {
+      fine.removeEventListener('change', update);
+      calm.removeEventListener('change', update);
+    };
+  }, []);
+  return ok;
+}
 
 export default function App() {
   const [lang, setLang] = useState<Language>('pt');
@@ -32,6 +54,33 @@ export default function App() {
 
   const handleReveal = useCallback(() => setIsReady(true), []);
   const handleIntroFinish = useCallback(() => setShowIntro(false), []);
+  const isDesktop = useDesktopPointer();
+
+  // Depois que a página aparece, baixa as miniaturas das pastas aos poucos,
+  // quando o navegador está ocioso → abrir uma pasta fica instantâneo.
+  useEffect(() => {
+    if (!isReady) return;
+    const ids = FOLDERS.map((f) => f.id);
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    let handle = 0;
+    let i = 0;
+    const next = () => {
+      if (i >= ids.length) return;
+      preloadFolder(ids[i++]);
+      handle = w.requestIdleCallback
+        ? w.requestIdleCallback(next, { timeout: 3000 })
+        : window.setTimeout(next, 400);
+    };
+    const start = window.setTimeout(next, 1200);
+    return () => {
+      window.clearTimeout(start);
+      if (w.cancelIdleCallback) w.cancelIdleCallback(handle);
+      else window.clearTimeout(handle);
+    };
+  }, [isReady]);
 
   const activeFolder =
     activeModal && activeModal !== 'quem-sou-eu' && activeModal !== 'contato'
@@ -157,6 +206,12 @@ export default function App() {
 
       {showIntro && (
         <IntroOverlay onReveal={handleReveal} onFinish={handleIntroFinish} />
+      )}
+
+      {isDesktop && !showIntro && (
+        <Suspense fallback={null}>
+          <SantaHand />
+        </Suspense>
       )}
     </div>
   );

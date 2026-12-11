@@ -41,10 +41,28 @@
   transform: rotateY(180deg);
 }
 
+/* Elementos da frente que somem durante o giro (não aparecem espelhados no verso) */
+.flip-hide {
+  transition: opacity 220ms ease 380ms, visibility 0s linear 380ms;
+}
+
+.flip-hide.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 120ms ease, visibility 0s linear 120ms;
+}
+
 /* ---------- Motion tokens ---------- */
 :root {
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ---------- Intro: blocos que se recolhem ---------- */
+.intro-tile {
+  will-change: transform;
+  backface-visibility: hidden;
+  transition: transform 700ms cubic-bezier(0.76, 0, 0.24, 1);
 }
 
 /* ---------- Pastas: elevação + selo "abrir" ---------- */
@@ -88,14 +106,47 @@
 }
 
 /* ---------- Cards das galerias ---------- */
+/* Entrada escalonada só com opacity/transform (roda no compositor) */
+@keyframes g-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.g-in {
+  /* "backwards": depois de entrar, libera o transform para o hover */
+  animation: g-in 600ms var(--ease-out) backwards;
+}
+
 .gallery-card {
   transition: border-color 250ms var(--ease-out),
-    box-shadow 450ms var(--ease-out);
+    transform 450ms var(--ease-out);
+  contain: layout paint;
+}
+
+.gallery-media {
+  transition: transform 700ms var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .gallery-card:hover {
-    box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.8);
+    transform: translate3d(0, -4px, 0);
+  }
+
+  .group:hover .gallery-media {
+    transform: scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .g-in {
+    animation-duration: 1ms;
+    animation-delay: 0s !important;
   }
 }
 
@@ -114,6 +165,119 @@
 
 .back-btn:hover svg {
   transform: translateX(-3px);
+}
+
+/* ---------- Mão do Papai Noel (desktop) ---------- */
+.santa-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+}
+
+.santa-arm,
+.santa-hand,
+.santa-snow span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+
+/* Manga vermelha: origem na base (ombro), cresce para cima com scaleY.
+   Afunila em direção ao punho; contorno escuro = camada de fora, tecido = ::before. */
+.santa-arm {
+  left: -35px;
+  top: -100px;
+  width: 70px;
+  height: 100px;
+  transform-origin: 50% 100%;
+  background: #3a1014;
+  clip-path: polygon(19% 0, 81% 0, 100% 100%, 0 100%);
+  transform: translate3d(-200px, 200vh, 0);
+}
+
+.santa-arm::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(
+    calc(19% + 2.5px) 0,
+    calc(81% - 2.5px) 0,
+    calc(100% - 2.5px) 100%,
+    2.5px 100%
+  );
+  background:
+    /* brilho do veludo */
+    linear-gradient(
+      90deg,
+      transparent 30%,
+      rgba(255, 140, 150, 0.32) 40%,
+      rgba(255, 170, 178, 0.18) 46%,
+      transparent 56%
+    ),
+    linear-gradient(
+      90deg,
+      #6a0711 0%,
+      #a5102a 16%,
+      #d4223a 36%,
+      #e0303f 50%,
+      #c41b32 68%,
+      #8c0b1e 86%,
+      #5c0610 100%
+    );
+}
+
+/* A ponta do dedo (0,0 do viewBox) fica no ponto (62.5px, 10px) do SVG (escala 1.25) */
+.santa-hand {
+  left: -62.5px;
+  top: -10px;
+  overflow: visible;
+  transform-origin: 62.5px 10px;
+  transform: translate3d(-200px, 200vh, 0);
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.28));
+}
+
+/* Aperta em direção à ponta do dedo (que continua no mouse) */
+.santa-hand-inner {
+  transform-origin: 0 0;
+  transform-box: view-box;
+  transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.santa-hand.is-pressed .santa-hand-inner {
+  transform: scale(0.9);
+  transition-duration: 90ms;
+}
+
+.santa-hand .pose-point {
+  display: none;
+}
+
+.santa-hand.is-pointing .pose-point {
+  display: inline;
+}
+
+.santa-hand.is-pointing .pose-open {
+  display: none;
+}
+
+.santa-snow span {
+  left: -3px;
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #fffdf6;
+  opacity: 0;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.7);
+}
+
+.santa-snow span.is-red {
+  background: #e0283f;
+  box-shadow: none;
 }
 
 /* Subtle Custom Scrollbar for Galleries & Long Site Previews */

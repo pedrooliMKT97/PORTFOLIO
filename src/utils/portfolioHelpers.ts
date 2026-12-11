@@ -35,6 +35,41 @@ export function getItemsForFolder(folderId: FolderId): PortfolioItem[] {
   }
 }
 
+/**
+ * Miniatura leve (600px, webp) gerada em /portfolio-assets/thumbs.
+ * As grades das pastas usam a miniatura; a imagem cheia só carrega no lightbox.
+ */
+export function thumbOf(src: string): string {
+  const prefix = '/portfolio-assets/';
+  if (!src.startsWith(prefix)) return src;
+  const file = src.slice(prefix.length);
+  if (file.includes('/')) return src;
+  return `${prefix}thumbs/${file.replace(/\.(jpe?g|png|webp)$/i, '.webp')}`;
+}
+
+const preloaded = new Set<string>();
+
+/** Baixa e decodifica imagens antes de precisar delas (sem travar a tela). */
+export function preloadImages(urls: string[], priority: 'high' | 'low' = 'low') {
+  if (typeof window === 'undefined') return;
+  for (const url of urls) {
+    if (!url || preloaded.has(url)) continue;
+    preloaded.add(url);
+    const img = new Image();
+    img.decoding = 'async';
+    (img as HTMLImageElement & { fetchPriority?: string }).fetchPriority = priority;
+    img.src = url;
+  }
+}
+
+/** Pré-carrega as miniaturas de uma pasta (no hover ou quando o navegador está ocioso). */
+export function preloadFolder(folderId: FolderId, priority: 'high' | 'low' = 'low') {
+  preloadImages(
+    getItemsForFolder(folderId).map((item) => thumbOf(item.src)),
+    priority
+  );
+}
+
 export function wrapIndex(currentIndex: number, delta: number, total: number): number {
   if (total <= 0) {
     return 0;

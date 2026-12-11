@@ -1,38 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
-  <!-- Deep obsidian squircle matching the portfolio canvas -->
-  <rect width="512" height="512" rx="116" fill="#0a0a0a" />
-  <rect x="8" y="8" width="496" height="496" rx="108" stroke="#fffbe2" stroke-opacity="0.14" stroke-width="4" />
-
-  <!-- Subtle dark back tab lip -->
-  <path
-    d="M170 118 H384 C418 118 446 146 446 180 V220 H170 Z"
-    fill="#101010"
-    stroke="#fffbe2"
-    stroke-opacity="0.22"
-    stroke-width="4"
-  />
-
-  <!-- Main #151515 charcoal folder body with subtle cream rim -->
-  <path
-    d="M66 154 C66 125 89 102 118 102 H184 C202 102 214 110 224 126 L236 144 C244 156 254 162 270 162 H394 C423 162 446 185 446 214 V358 C446 387 423 410 394 410 H118 C89 410 66 387 66 358 Z"
-    fill="#151515"
-    stroke="#fffbe2"
-    stroke-opacity="0.28"
-    stroke-width="4"
-  />
-
-  <!-- Crisp warm cream serif monogram 'p' -->
-  <text
-    x="228"
-    y="326"
-    text-anchor="middle"
-    fill="#fffbe2"
-    font-family="Georgia, 'Times New Roman', serif"
-    font-style="italic"
-    font-weight="700"
-    font-size="232"
-  >p</text>
-
-  <!-- Signature golden yellow dot accent -->
-  <circle cx="374" cy="342" r="34" fill="#ffc800" stroke="#151515" stroke-width="10" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="116" fill="#052c24"/>
+  <rect x="92" y="124" width="148" height="80" rx="28" fill="#c7ad7c"/>
+  <rect x="92" y="156" width="328" height="236" rx="30" fill="#c7ad7c"/>
+  <rect x="92" y="196" width="328" height="196" rx="30" fill="#ead7ae"/>
 </svg>
